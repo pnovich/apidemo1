@@ -1,0 +1,147 @@
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+const STORAGE_KEY = 'todo-demo-items';
+
+const demoTodos = [
+  { id: 'demo-1', title: 'Скласти план на тиждень', completed: false, createdAt: new Date().toISOString() },
+  { id: 'demo-2', title: 'Прочитати розділ про Spring Boot', completed: true, createdAt: new Date().toISOString() },
+  { id: 'demo-3', title: 'Зробити коротку перерву', completed: false, createdAt: new Date().toISOString() },
+];
+
+function readLocalTodos() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : demoTodos;
+  } catch {
+    return demoTodos;
+  }
+}
+
+function saveLocalTodos(todos) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+}
+
+async function request(path, options) {
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+  });
+  if (!response.ok) throw new Error(`API request failed (${response.status})`);
+  return response.status === 204 ? null : response.json();
+}
+
+function localId() {
+  return `local-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
+}
+
+export const loadTodos = createAsyncThunk('todos/load', async ({ paginated, page, size }, { rejectWithValue }) => {
+  try {
+    const data = await request(paginated ? `/api/todos/page?page=${page}&size=${size}` : '/api/todos');
+    const cache = paginated ? await request('/api/todos') : data;
+    saveLocalTodos(cache);
+    return paginated
+      ? { todos: data.content, totalPages: data.totalPages, totalElements: data.totalElements, source: 'backend' }
+      : { todos: data, totalPages: 1, totalElements: data.length, source: 'backend' };
+  } catch {
+    const todos = readLocalTodos();
+    saveLocalTodos(todos);
+    return { todos, totalPages: Math.max(1, Math.ceil(todos.length / size)), totalElements: todos.length, source: 'local' };
+  }
+});
+
+export const createTodo = createAsyncThunk('todos/create', async (values, { getState }) => {
+  const state = getState().todos;
+  if (state.source === 'local') {
+    const todo = { ...values, id: localId(), createdAt: new Date().toISOString() };
+    saveLocalTodos([...readLocalTodos(), todo]);
+    return { source: 'local', todo };
+  }
+  try {
+    const todo = await request('/api/todos', { method: 'POST', body: JSON.stringify(values) });
+    saveLocalTodos([...readLocalTodos(), todo]);
+    return { source: 'backend', todo };
+  } catch {
+    const todo = { ...values, id: localId(), createdAt: new Date().toISOString() };
+    saveLocalTodos([...readLocalTodos(), todo]);
+    return { source: 'local', todo };
+  }
+});
+
+export const updateTodo = createAsyncThunk('todos/update', async (todo, { getState }) => {
+  const state = getState().todos;
+  if (state.source === 'local') {
+    saveLocalTodos(readLocalTodos().map((item) => item.id === todo.id ? todo : item));
+    return { source: 'local', todo };
+  }
+  try {
+    const updatedTodo = await request(`/api/todos/${todo.id}`, { method: 'PUT', body: JSON.stringify(todo) });
+    saveLocalTodos(readLocalTodos().map((item) => item.id === updatedTodo.id ? updatedTodo : item));
+    return { source: 'backend', todo: updatedTodo };
+  } catch {
+    saveLocalTodos(readLocalTodos().map((item) => item.id === todo.id ? todo : item));
+    return { source: 'local', todo };
+  }
+});
+
+export const deleteTodo = createAsyncThunk('todos/delete', async (id, { getState }) => {
+  const state = getState().todos;
+  if (state.source === 'local') {
+    saveLocalTodos(readLocalTodos().filter((item) => item.id !== id));
+    return { source: 'local', id };
+  }
+  try {
+    await request(`/api/todos/${id}`, { method: 'DELETE' });
+    saveLocalTodos(readLocalTodos().filter((item) => item.id !== id));
+    return { source: 'backend', id };
+  } catch {
+    saveLocalTodos(readLocalTodos().filter((item) => item.id !== id));
+    return { source: 'local', id };
+  }
+});
+
+const todosSlice = createSlice({
+  name: 'todos',
+  initialState: { items: [], source: 'backend', status: 'idle', paginated: false, page: 0, pageSize: 5, totalPages: 1, totalElements: 0 },
+  reducers: {
+    setPaginated(state, action) {
+      state.paginated = action.payload;
+      state.page = 0;
+    },
+    setPage(state, action) { state.page = action.payload; },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(loadTodos.pending, (state) => { state.status = 'loading'; })
+      .addCase(loadTodos.fulfilled, (state, action) => {
+        state.status = 'idle';
+        state.items = action.payload.todos;
+        state.totalPages = action.payload.totalPages;
+        state.totalElements = action.payload.totalElements;
+        state.source = action.payload.source;
+        if (state.source === 'local' && state.paginated) {
+          const start = state.page * state.pageSize;
+          state.items = action.payload.todos.slice(start, start + state.pageSize);
+        }
+      })
+      .addCase(createTodo.fulfilled, (state, action) => {
+        state.source = action.payload.source;
+        if (!state.paginated || state.page === 0) state.items.unshift(action.payload.todo);
+        state.totalElements += 1;
+        state.totalPages = Math.max(1, Math.ceil(state.totalElements / state.pageSize));
+      })
+      .addCase(updateTodo.fulfilled, (state, action) => {
+        state.source = action.payload.source;
+        state.items = state.items.map((item) => item.id === action.payload.todo.id ? action.payload.todo : item);
+      })
+      .addCase(deleteTodo.fulfilled, (state, action) => {
+        state.source = action.payload.source;
+        state.items = state.items.filter((item) => item.id !== action.payload.id);
+        state.totalElements = Math.max(0, state.totalElements - 1);
+        state.totalPages = Math.max(1, Math.ceil(state.totalElements / state.pageSize));
+      });
+  },
+});
+
+export const { setPaginated, setPage } = todosSlice.actions;
+export default todosSlice.reducer;
