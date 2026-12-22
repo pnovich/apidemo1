@@ -4,7 +4,7 @@
 
 ## Запуск локально
 
-1. Потрібні JDK 17, Maven, Node.js і pnpm (або npm).
+1. Потрібні JDK 17, Maven, Node.js і npm.
 2. У терміналі запусти бекенд: див. [backend/README.md](backend/README.md). API доступне на `http://localhost:8080`.
 3. В іншому терміналі запусти фронтенд: див. [frontend/README.md](frontend/README.md). UI доступний на `http://localhost:5173`.
 
