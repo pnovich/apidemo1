@@ -1,4 +1,4 @@
-package com.pnovich.todo;
+package com.example.todo;
 
 public record TodoRequest(String title, boolean completed) {
 }

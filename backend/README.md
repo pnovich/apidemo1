@@ -3,15 +3,16 @@
 ## Вимоги
 
 - JDK 17
-- Maven 3.8+
 
 ## Запуск
 
-З кореня `backend/` виконай:
+З кореня `backend/` виконай у Windows:
 
 ```bash
-mvn spring-boot:run
+mvnw.cmd spring-boot:run
 ```
+
+На першому запуску wrapper автоматично завантажить потрібну версію Maven. Для Linux/macOS використовуй `./mvnw spring-boot:run`.
 
 API працює на `http://localhost:8080`. H2 — in-memory база; консоль доступна за адресою `http://localhost:8080/h2-console`.
 
@@ -24,4 +25,3 @@ API працює на `http://localhost:8080`. H2 — in-memory база; кон
 - `DELETE /api/todos/{id}` — видалити
 
 Три приклади додаються при запуску, лише якщо таблиця порожня.
-

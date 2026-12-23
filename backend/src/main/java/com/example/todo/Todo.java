@@ -1,4 +1,4 @@
-package com.pnovich.todo;
+package com.example.todo;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

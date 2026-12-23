@@ -1,4 +1,4 @@
-package com.pnovich.todo;
+package com.example.todo;
 
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
