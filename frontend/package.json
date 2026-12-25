@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
+    "pretest:e2e": "node scripts/build-e2e-backend.js",
+    "test:e2e": "playwright test",
     "coverage": "vitest run --coverage",
     "preview": "vite preview"
   },
@@ -23,9 +25,10 @@
     "react-redux": "^9.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-react": "^5.1.1",
     "@vitest/coverage-v8": "^4.0.16",
-    "vitest": "^4.0.16",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^4.0.16"
   }
 }

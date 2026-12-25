@@ -21,3 +21,19 @@ Open `http://localhost:5173`. The API is expected at `http://localhost:8080` by 
 ```bash
 npm run build
 ```
+
+## End-to-end tests
+
+With a JDK and Node.js installed, run the following from `frontend/`:
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+The test command builds the backend with the Maven Wrapper, then starts the
+backend on port 18080 and Vite on port 5173. Playwright stops both servers when
+the run ends. Keep these ports free. The backend uses an in-memory H2 database
+for each run. The scenario creates, completes, reloads and deletes a todo through
+the browser and checks the API responses.
