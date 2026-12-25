@@ -26,6 +26,13 @@ The API runs at `http://localhost:8080`. H2 is an in-memory database; its consol
 
 Three sample todos are added on startup only if the table is empty.
 
+## Local metrics
+
+With the backend running, open `http://localhost:8080/actuator/metrics` to list
+available metrics. Append a metric name, such as `/actuator/metrics/jvm.memory.used`,
+to inspect its values. Prometheus-format metrics are available at
+`http://localhost:8080/actuator/prometheus`.
+
 ## Errors and request logs
 
 API errors return a `code` and `requestId` in JSON. The same request ID is
