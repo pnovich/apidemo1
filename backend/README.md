@@ -33,6 +33,12 @@ available metrics. Append a metric name, such as `/actuator/metrics/jvm.memory.u
 to inspect its values. Prometheus-format metrics are available at
 `http://localhost:8080/actuator/prometheus`.
 
+## Request tracing
+
+Request logs include `traceId` and `spanId` from Micrometer Tracing and
+OpenTelemetry. The `X-Trace-ID` response header identifies the request trace.
+Local sampling is set to 100%. Trace storage is not configured by default.
+
 ## Errors and request logs
 
 API errors return a `code` and `requestId` in JSON. The same request ID is

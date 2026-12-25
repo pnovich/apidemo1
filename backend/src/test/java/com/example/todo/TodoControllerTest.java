@@ -49,7 +49,8 @@ class TodoControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_TODO"))
                 .andExpect(jsonPath("$.requestId").isNotEmpty())
-                .andExpect(header().exists("X-Request-ID"));
+                .andExpect(header().exists("X-Request-ID"))
+                .andExpect(header().exists("X-Trace-ID"));
     }
 
     @Test
