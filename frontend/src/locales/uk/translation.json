@@ -1,0 +1,40 @@
+{
+  "app": {
+    "title": "Список справ",
+    "todosNavigation": "Справи",
+    "contactsNavigation": "Контакти",
+    "changeLanguage": "Змінити мову"
+  },
+  "todos": {
+    "heading": "Мої справи",
+    "subtitle": "Невеликий список, щоб день рухався вперед.",
+    "backendConnected": "Бекенд підключено",
+    "localMode": "Локальний режим",
+    "backendUnavailable": "Бекенд недоступний. Зміни збережено в цьому браузері; після повторного підключення їх можуть замінити дані сервера.",
+    "retryConnection": "Повторити підключення",
+    "editLabel": "Редагувати справу",
+    "addLabel": "Додати справу",
+    "placeholder": "Що потрібно зробити?",
+    "saveChanges": "Зберегти зміни",
+    "addButton": "Додати справу",
+    "cancel": "Скасувати",
+    "pagination": "Сторінки",
+    "tasks": "Справи",
+    "loading": "Завантаження справ…",
+    "empty": "Справ поки немає. Додай першу вище.",
+    "pageOf": "Сторінка {{page}} з {{totalPages}}",
+    "previous": "Назад",
+    "next": "Далі",
+    "editTodo": "Редагувати: {{title}}",
+    "deleteTodo": "Видалити: {{title}}",
+    "samplePlan": "Скласти план на тиждень",
+    "sampleRead": "Прочитати посібник зі Spring Boot",
+    "sampleBreak": "Зробити коротку перерву"
+  },
+  "contacts": {
+    "heading": "Контакти",
+    "description": "Демонстраційна сторінка контактів. Можеш замінити ці дані на власні.",
+    "email": "Електронна пошта: hello@tododemo.local",
+    "phone": "Телефон: +380 00 000 00 00"
+  }
+}

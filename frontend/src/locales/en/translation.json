@@ -1,0 +1,40 @@
+{
+  "app": {
+    "title": "Todo List",
+    "todosNavigation": "Todos",
+    "contactsNavigation": "Contacts",
+    "changeLanguage": "Change language"
+  },
+  "todos": {
+    "heading": "My todos",
+    "subtitle": "A small list to keep your day moving.",
+    "backendConnected": "Backend connected",
+    "localMode": "Local mode",
+    "backendUnavailable": "Backend is unavailable. Changes are saved in this browser and may be replaced by server data after reconnecting.",
+    "retryConnection": "Retry connection",
+    "editLabel": "Edit todo",
+    "addLabel": "Add a todo",
+    "placeholder": "What needs to be done?",
+    "saveChanges": "Save changes",
+    "addButton": "Add todo",
+    "cancel": "Cancel",
+    "pagination": "Pagination",
+    "tasks": "Tasks",
+    "loading": "Loading todos…",
+    "empty": "No todos yet. Add one above.",
+    "pageOf": "Page {{page}} of {{totalPages}}",
+    "previous": "Previous",
+    "next": "Next",
+    "editTodo": "Edit {{title}}",
+    "deleteTodo": "Delete {{title}}",
+    "samplePlan": "Plan the week",
+    "sampleRead": "Read the Spring Boot guide",
+    "sampleBreak": "Take a short break"
+  },
+  "contacts": {
+    "heading": "Contacts",
+    "description": "A little demo contact page. Feel free to replace these details with your own.",
+    "email": "Email: hello@tododemo.local",
+    "phone": "Phone: +380 00 000 00 00"
+  }
+}

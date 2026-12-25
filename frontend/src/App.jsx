@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import {
   AppBar, Alert, Box, Button, Checkbox, Chip, Container, Divider, IconButton,
   List, ListItem, ListItemText, Paper, Stack, Switch, TextField, Toolbar,
@@ -12,6 +13,7 @@ import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { createTodo, deleteTodo, loadTodos, setPage, setPaginated, updateTodo } from './features/todos/todosSlice';
 
 function App() {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const todos = useSelector((state) => state.todos);
   const [section, setSection] = useState('todos');
@@ -52,9 +54,21 @@ function App() {
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <AppBar position="static" color="inherit" elevation={0} sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
         <Toolbar sx={{ maxWidth: 1120, width: '100%', mx: 'auto' }}>
-          <Typography variant="h6" fontWeight={800} color="primary" sx={{ mr: 5 }}>Todo List</Typography>
-          <Button color={section === 'todos' ? 'primary' : 'inherit'} onClick={() => setSection('todos')}>Todos</Button>
-          <Button color={section === 'contacts' ? 'primary' : 'inherit'} onClick={() => setSection('contacts')}>Contacts</Button>
+          <Typography variant="h6" fontWeight={800} color="primary" sx={{ mr: 5 }}>{t('app.title')}</Typography>
+          <Button color={section === 'todos' ? 'primary' : 'inherit'} onClick={() => setSection('todos')}>{t('app.todosNavigation')}</Button>
+          <Button color={section === 'contacts' ? 'primary' : 'inherit'} onClick={() => setSection('contacts')}>{t('app.contactsNavigation')}</Button>
+          <Stack direction="row" spacing={0.5} sx={{ ml: 'auto' }} role="group" aria-label={t('app.changeLanguage')}>
+            {['en', 'uk'].map((language) => (
+              <Button
+                key={language}
+                size="small"
+                aria-pressed={i18n.language.startsWith(language)}
+                onClick={() => i18n.changeLanguage(language)}
+              >
+                {language.toUpperCase()}
+              </Button>
+            ))}
+          </Stack>
         </Toolbar>
       </AppBar>
 
@@ -63,11 +77,11 @@ function App() {
           <>
             <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={2} sx={{ mb: 3 }}>
               <Box>
-                <Typography variant="h4" fontWeight={800} gutterBottom>My todos</Typography>
-                <Typography color="text.secondary">A small list to keep your day moving.</Typography>
+                <Typography variant="h4" fontWeight={800} gutterBottom>{t('todos.heading')}</Typography>
+                <Typography color="text.secondary">{t('todos.subtitle')}</Typography>
               </Box>
               <Chip
-                label={todos.source === 'backend' ? 'Backend connected' : 'Local mode'}
+                label={todos.source === 'backend' ? t('todos.backendConnected') : t('todos.localMode')}
                 color={todos.source === 'backend' ? 'success' : 'warning'}
                 variant="outlined"
               />
@@ -75,38 +89,38 @@ function App() {
 
             {todos.source === 'local' && (
               <Alert severity="info" sx={{ mb: 2 }} action={
-                <Button color="inherit" size="small" startIcon={<RefreshRoundedIcon />} onClick={refreshBackend}>Retry connection</Button>
+                <Button color="inherit" size="small" startIcon={<RefreshRoundedIcon />} onClick={refreshBackend}>{t('todos.retryConnection')}</Button>
               }>
-                Backend is unavailable. Changes are saved in this browser and will be replaced by server data after reconnecting.
+                {t('todos.backendUnavailable')}
               </Alert>
             )}
 
             <Paper component="form" onSubmit={submitTodo} elevation={0} sx={{ p: 2, mb: 2, border: '1px solid', borderColor: 'divider' }}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                 <TextField
-                  fullWidth size="small" label={editing ? 'Edit todo' : 'Add a todo'} value={title}
-                  onChange={(event) => setTitle(event.target.value)} placeholder="What needs to be done?"
+                  fullWidth size="small" label={editing ? t('todos.editLabel') : t('todos.addLabel')} value={title}
+                  onChange={(event) => setTitle(event.target.value)} placeholder={t('todos.placeholder')}
                 />
                 <Button type="submit" variant="contained" startIcon={<AddRoundedIcon />} sx={{ minWidth: 140 }}>
-                  {editing ? 'Save changes' : 'Add todo'}
+                  {editing ? t('todos.saveChanges') : t('todos.addButton')}
                 </Button>
-                {editing && <Button onClick={cancelEditing}>Cancel</Button>}
+                {editing && <Button onClick={cancelEditing}>{t('todos.cancel')}</Button>}
               </Stack>
             </Paper>
 
             <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
               <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" sx={{ px: 2, py: 1.5 }}>
-                <Typography fontWeight={700}>Tasks <Typography component="span" color="text.secondary">({todos.totalElements})</Typography></Typography>
+                  <Typography fontWeight={700}>{t('todos.tasks')} <Typography component="span" color="text.secondary">({todos.totalElements})</Typography></Typography>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                  <Typography variant="body2" color="text.secondary">Pagination</Typography>
+                  <Typography variant="body2" color="text.secondary">{t('todos.pagination')}</Typography>
                   <Switch checked={todos.paginated} onChange={(event) => dispatch(setPaginated(event.target.checked))} size="small" />
                 </Stack>
               </Stack>
               <Divider />
               {todos.status === 'loading' && todos.items.length === 0 ? (
-                <Typography color="text.secondary" sx={{ p: 3 }}>Loading todos…</Typography>
+                <Typography color="text.secondary" sx={{ p: 3 }}>{t('todos.loading')}</Typography>
               ) : todos.items.length === 0 ? (
-                <Typography color="text.secondary" sx={{ p: 3 }}>No todos yet. Add one above.</Typography>
+                <Typography color="text.secondary" sx={{ p: 3 }}>{t('todos.empty')}</Typography>
               ) : (
                 <List disablePadding>
                   {todos.items.map((todo, index) => (
@@ -115,8 +129,8 @@ function App() {
                       <ListItem
                         secondaryAction={
                           <Stack direction="row" spacing={0.5}>
-                            <IconButton aria-label={`Edit ${todo.title}`} onClick={() => startEditing(todo)} size="small"><EditOutlinedIcon /></IconButton>
-                            <IconButton aria-label={`Delete ${todo.title}`} onClick={() => dispatch(deleteTodo(todo.id))} size="small" color="error"><DeleteOutlineRoundedIcon /></IconButton>
+                            <IconButton aria-label={t('todos.editTodo', { title: todo.title })} onClick={() => startEditing(todo)} size="small"><EditOutlinedIcon /></IconButton>
+                            <IconButton aria-label={t('todos.deleteTodo', { title: todo.title })} onClick={() => dispatch(deleteTodo(todo.id))} size="small" color="error"><DeleteOutlineRoundedIcon /></IconButton>
                           </Stack>
                         }
                       >
@@ -135,10 +149,10 @@ function App() {
                 <>
                   <Divider />
                   <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 2, py: 1.5 }}>
-                    <Typography variant="body2" color="text.secondary">Page {todos.page + 1} of {todos.totalPages}</Typography>
+                    <Typography variant="body2" color="text.secondary">{t('todos.pageOf', { page: todos.page + 1, totalPages: todos.totalPages })}</Typography>
                     <Stack direction="row" spacing={1}>
-                      <Button size="small" disabled={todos.page <= 0} onClick={() => dispatch(setPage(todos.page - 1))}>Previous</Button>
-                      <Button size="small" disabled={todos.page + 1 >= todos.totalPages} onClick={() => dispatch(setPage(todos.page + 1))}>Next</Button>
+                      <Button size="small" disabled={todos.page <= 0} onClick={() => dispatch(setPage(todos.page - 1))}>{t('todos.previous')}</Button>
+                      <Button size="small" disabled={todos.page + 1 >= todos.totalPages} onClick={() => dispatch(setPage(todos.page + 1))}>{t('todos.next')}</Button>
                     </Stack>
                   </Stack>
                 </>
@@ -147,10 +161,10 @@ function App() {
           </>
         ) : (
           <Paper elevation={0} sx={{ p: { xs: 3, sm: 5 }, border: '1px solid', borderColor: 'divider' }}>
-            <Typography variant="h4" fontWeight={800} gutterBottom>Contacts</Typography>
-            <Typography color="text.secondary" sx={{ mb: 3 }}>A little demo contact page. Feel free to replace these details with your own.</Typography>
-            <Typography sx={{ mb: 1 }}>Email: hello@tododemo.local</Typography>
-            <Typography>Phone: +380 00 000 00 00</Typography>
+            <Typography variant="h4" fontWeight={800} gutterBottom>{t('contacts.heading')}</Typography>
+            <Typography color="text.secondary" sx={{ mb: 3 }}>{t('contacts.description')}</Typography>
+            <Typography sx={{ mb: 1 }}>{t('contacts.email')}</Typography>
+            <Typography>{t('contacts.phone')}</Typography>
           </Paper>
         )}
       </Container>

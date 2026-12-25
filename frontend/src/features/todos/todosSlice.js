@@ -1,20 +1,24 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import i18n from '../../i18n';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 const STORAGE_KEY = 'todo-demo-items';
 
-const demoTodos = [
-  { id: 'demo-1', title: 'Скласти план на тиждень', completed: false, createdAt: new Date().toISOString() },
-  { id: 'demo-2', title: 'Прочитати розділ про Spring Boot', completed: true, createdAt: new Date().toISOString() },
-  { id: 'demo-3', title: 'Зробити коротку перерву', completed: false, createdAt: new Date().toISOString() },
-];
+function demoTodos() {
+  const createdAt = new Date().toISOString();
+  return [
+    { id: 'demo-1', title: i18n.t('todos.samplePlan'), completed: false, createdAt },
+    { id: 'demo-2', title: i18n.t('todos.sampleRead'), completed: true, createdAt },
+    { id: 'demo-3', title: i18n.t('todos.sampleBreak'), completed: false, createdAt },
+  ];
+}
 
 function readLocalTodos() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : demoTodos;
+    return saved ? JSON.parse(saved) : demoTodos();
   } catch {
-    return demoTodos;
+    return demoTodos();
   }
 }
 
