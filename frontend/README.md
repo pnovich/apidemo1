@@ -37,3 +37,10 @@ backend on port 18080 and Vite on port 5173. Playwright stops both servers when
 the run ends. Keep these ports free. The backend uses an in-memory H2 database
 for each run. The scenario creates, completes, reloads and deletes a todo through
 the browser and checks the API responses.
+
+## Error handling
+
+The UI displays localized messages for rejected API requests. If the API
+connection fails, the app can switch to local browser storage and displays a
+local-mode notice. API failures are logged to the browser console with the
+error code and request ID when available.

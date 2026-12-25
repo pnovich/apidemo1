@@ -25,3 +25,10 @@ The API runs at `http://localhost:8080`. H2 is an in-memory database; its consol
 - `DELETE /api/todos/{id}` — delete a todo
 
 Three sample todos are added on startup only if the table is empty.
+
+## Errors and request logs
+
+API errors return a `code` and `requestId` in JSON. The same request ID is
+included in the `X-Request-ID` response header and the request log. Logs record
+the method, path, status and elapsed time. Unexpected errors are logged with
+their stack trace and return `INTERNAL_ERROR` to the client.

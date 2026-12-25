@@ -5,10 +5,11 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'node',
+    include: ['src/**/*.{test,spec}.{js,jsx}'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
-      include: ['src/features/todos/todoValidation.js'],
+      include: ['src/features/todos/todoValidation.js', 'src/api.js'],
     },
   },
 });

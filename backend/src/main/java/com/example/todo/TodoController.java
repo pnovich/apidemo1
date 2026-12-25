@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/todos")
@@ -37,7 +36,7 @@ public class TodoController {
     public Page<Todo> findPage(@RequestParam(defaultValue = "0") int page,
                                @RequestParam(defaultValue = "10") int size) {
         if (page < 0 || size < 1 || size > 100) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must be >= 0 and size must be between 1 and 100");
+            throw new TodoException(HttpStatus.BAD_REQUEST, "INVALID_PAGE");
         }
         return repository.findAll(PageRequest.of(page, size));
     }
@@ -53,7 +52,7 @@ public class TodoController {
     @PutMapping("/{id}")
     public Todo update(@PathVariable Long id, @Valid @RequestBody TodoRequest request) {
         Todo todo = repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found"));
+                .orElseThrow(() -> new TodoException(HttpStatus.NOT_FOUND, "TODO_NOT_FOUND"));
         String title = requireTitle(request.title());
         requireUniqueTitle(title, id);
         todo.update(title, request.completed());
@@ -64,7 +63,7 @@ public class TodoController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         if (!repository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found");
+            throw new TodoException(HttpStatus.NOT_FOUND, "TODO_NOT_FOUND");
         }
         repository.deleteById(id);
     }
@@ -78,7 +77,7 @@ public class TodoController {
                 ? repository.existsByTitleIgnoreCase(title)
                 : repository.existsByTitleIgnoreCaseAndIdNot(title, currentId);
         if (duplicate) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "TODO_TITLE_DUPLICATE");
+            throw new TodoException(HttpStatus.CONFLICT, "TODO_TITLE_DUPLICATE");
         }
     }
 }

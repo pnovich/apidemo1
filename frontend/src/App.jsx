@@ -10,8 +10,14 @@ import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
-import { createTodo, deleteTodo, loadTodos, setPage, setPaginated, updateTodo } from './features/todos/todosSlice';
+import { clearError, createTodo, deleteTodo, loadTodos, setPage, setPaginated, updateTodo } from './features/todos/todosSlice';
 import { validateTodoTitle } from './features/todos/todoValidation';
+
+const errorMessages = {
+  TODO_TITLE_DUPLICATE: 'titleDuplicate',
+  TODO_NOT_FOUND: 'notFound',
+  INVALID_TODO: 'invalidTodo',
+};
 
 function App() {
   const { t, i18n } = useTranslation();
@@ -102,6 +108,12 @@ function App() {
                 <Button color="inherit" size="small" startIcon={<RefreshRoundedIcon />} onClick={refreshBackend}>{t('todos.retryConnection')}</Button>
               }>
                 {t('todos.backendUnavailable')}
+              </Alert>
+            )}
+
+            {todos.error && (
+              <Alert severity="error" onClose={() => dispatch(clearError())} sx={{ mb: 2 }}>
+                {t(`todos.${errorMessages[todos.error] || 'requestFailed'}`)}
               </Alert>
             )}
 
