@@ -1,22 +1,22 @@
 # Frontend
 
-## Вимоги
+## Requirements
 
-- Node.js 20.19+ або 22.12+
+- Node.js 20.19+ or 22.12+
 - npm
 
-## Запуск
+## Run
 
-З кореня `frontend/` виконай:
+From the `frontend/` directory, run:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Відкрий `http://localhost:5173`. За замовчуванням API очікується на `http://localhost:8080`. За потреби адресу можна змінити через `VITE_API_URL` у локальному `.env.local`.
+Open `http://localhost:5173`. The API is expected at `http://localhost:8080` by default. If needed, change the URL with `VITE_API_URL` in the local `.env.local` file.
 
-## Перевірка production-збірки
+## Build for production
 
 ```bash
 npm run build

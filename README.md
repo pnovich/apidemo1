@@ -1,11 +1,11 @@
 # Todo Demo
 
-Мінімальний навчальний full-stack To-Do застосунок: React + Redux Toolkit + Material UI у `frontend/`, Spring Boot + Java 17 + H2 у `backend/`.
+A minimal educational full-stack To-Do application: React, Redux Toolkit, and Material UI in `frontend/`; Spring Boot, Java 17, and H2 in `backend/`.
 
-## Запуск локально
+## Run locally
 
-1. Потрібні JDK 17, Node.js і npm. Maven окремо встановлювати не треба: бекенд має Maven Wrapper.
-2. У терміналі запусти бекенд: див. [backend/README.md](backend/README.md). API доступне на `http://localhost:8080`.
-3. В іншому терміналі запусти фронтенд: див. [frontend/README.md](frontend/README.md). UI доступний на `http://localhost:5173`.
+1. You need JDK 17, Node.js, and npm. Maven does not need to be installed separately; the backend includes the Maven Wrapper.
+2. Start the backend in a terminal; see [backend/README.md](backend/README.md). The API is available at `http://localhost:8080`.
+3. Start the frontend in another terminal; see [frontend/README.md](frontend/README.md). The UI is available at `http://localhost:5173`.
 
-Бекенд додає три приклади Todo при старті, якщо H2 база порожня. Якщо API недоступне, фронтенд переходить на локальні дані в `localStorage`; кнопка «Повторити підключення» завантажує дані бекенду й замінює локальний список після успішної відповіді.
+The backend adds three sample todos on startup if the H2 database is empty. If the API is unavailable, the frontend falls back to local data in `localStorage`. The “Retry connection” button loads backend data and replaces the local list after a successful response.

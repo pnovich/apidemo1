@@ -1,27 +1,27 @@
 # Backend
 
-## Вимоги
+## Requirements
 
 - JDK 17
 
-## Запуск
+## Run
 
-З кореня `backend/` виконай у Windows:
+From the `backend/` directory, run on Windows:
 
 ```bash
 mvnw.cmd spring-boot:run
 ```
 
-На першому запуску wrapper автоматично завантажить потрібну версію Maven. Для Linux/macOS використовуй `./mvnw spring-boot:run`.
+On the first run, the wrapper automatically downloads the required Maven version. On Linux or macOS, use `./mvnw spring-boot:run`.
 
-API працює на `http://localhost:8080`. H2 — in-memory база; консоль доступна за адресою `http://localhost:8080/h2-console`.
+The API runs at `http://localhost:8080`. H2 is an in-memory database; its console is available at `http://localhost:8080/h2-console`.
 
 ## API
 
-- `GET /api/todos` — усі задачі
-- `GET /api/todos/page?page=0&size=10` — сторінка задач
-- `POST /api/todos` — створити (`{"title":"Read a book","completed":false}`)
-- `PUT /api/todos/{id}` — оновити назву та статус
-- `DELETE /api/todos/{id}` — видалити
+- `GET /api/todos` — list all todos
+- `GET /api/todos/page?page=0&size=10` — get a page of todos
+- `POST /api/todos` — create a todo (`{"title":"Read a book","completed":false}`)
+- `PUT /api/todos/{id}` — update the title and completion status
+- `DELETE /api/todos/{id}` — delete a todo
 
-Три приклади додаються при запуску, лише якщо таблиця порожня.
+Three sample todos are added on startup only if the table is empty.
