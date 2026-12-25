@@ -11,6 +11,9 @@ test('creates, completes and deletes a todo through the backend', async ({ page 
   await page.getByRole('button', { name: 'Add todo' }).click();
   const createResponse = await created;
   expect(createResponse.status()).toBe(201);
+  const traceparent = createResponse.request().headers().traceparent;
+  expect(traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/);
+  expect(createResponse.headers()['x-trace-id']).toBe(traceparent.split('-')[1]);
   const todo = await createResponse.json();
 
   const item = page.getByRole('listitem').filter({ hasText: title });

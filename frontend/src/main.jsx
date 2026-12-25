@@ -5,6 +5,9 @@ import { CssBaseline, ThemeProvider, createTheme } from '@mui/material';
 import './i18n';
 import { store } from './app/store';
 import App from './App';
+import { startPerformanceMonitoring } from './performanceMonitoring';
+
+startPerformanceMonitoring();
 
 const theme = createTheme({
   palette: {

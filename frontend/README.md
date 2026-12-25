@@ -44,3 +44,10 @@ The UI displays localized messages for rejected API requests. If the API
 connection fails, the app can switch to local browser storage and displays a
 local-mode notice. API failures are logged to the browser console with the
 error code and request ID when available.
+
+## Performance monitoring
+
+The browser console reports Web Vitals and API request durations. API requests
+also appear as `api.request` measures in the browser Performance panel. Each
+request includes a W3C trace context. Its trace ID appears in backend logs.
+Web Vitals are reported when the browser provides the relevant measurements.
