@@ -51,3 +51,9 @@ The browser console reports Web Vitals and API request durations. API requests
 also appear as `api.request` measures in the browser Performance panel. Each
 request includes a W3C trace context. Its trace ID appears in backend logs.
 Web Vitals are reported when the browser provides the relevant measurements.
+
+To forward browser measurements to the backend, set
+`VITE_BROWSER_TELEMETRY_ENABLED=true` before starting Vite or building the UI.
+The backend must also run with the `cloud` profile. This sends measurement names
+and values to the backend, which records them as Micrometer metrics. The flag
+defaults to off. Do not put Grafana credentials in frontend environment files.

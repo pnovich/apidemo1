@@ -99,6 +99,14 @@ class TodoControllerTest {
     }
 
     @Test
+    void browserTelemetryIsDisabledByDefault() throws Exception {
+        mockMvc.perform(post("/api/todos/performance").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"api.duration\",\"value\":42}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("TELEMETRY_DISABLED"));
+    }
+
+    @Test
     void rejectsUpdatingTodoToAnotherTodosTitle() throws Exception {
         Todo existing = repository.save(new Todo("Read book", false));
         Todo edited = repository.save(new Todo("Plan day", false));

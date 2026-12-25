@@ -22,9 +22,17 @@ import org.springframework.web.bind.annotation.RestController;
 @CrossOrigin(origins = "http://localhost:5173")
 public class TodoController {
     private final TodoRepository repository;
+    private final BrowserPerformanceRecorder performanceRecorder;
 
-    public TodoController(TodoRepository repository) {
+    public TodoController(TodoRepository repository, BrowserPerformanceRecorder performanceRecorder) {
         this.repository = repository;
+        this.performanceRecorder = performanceRecorder;
+    }
+
+    @PostMapping("/performance")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void recordPerformance(@RequestBody BrowserPerformanceRecorder.Measurement measurement) {
+        performanceRecorder.record(measurement);
     }
 
     @GetMapping
