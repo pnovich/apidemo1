@@ -1,6 +1,7 @@
 package com.example.todo;
 
 import java.util.List;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -43,15 +44,19 @@ public class TodoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Todo create(@RequestBody TodoRequest request) {
-        return repository.save(new Todo(requireTitle(request.title()), request.completed()));
+    public Todo create(@Valid @RequestBody TodoRequest request) {
+        String title = requireTitle(request.title());
+        requireUniqueTitle(title, null);
+        return repository.save(new Todo(title, request.completed()));
     }
 
     @PutMapping("/{id}")
-    public Todo update(@PathVariable Long id, @RequestBody TodoRequest request) {
+    public Todo update(@PathVariable Long id, @Valid @RequestBody TodoRequest request) {
         Todo todo = repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found"));
-        todo.update(requireTitle(request.title()), request.completed());
+        String title = requireTitle(request.title());
+        requireUniqueTitle(title, id);
+        todo.update(title, request.completed());
         return repository.save(todo);
     }
 
@@ -65,9 +70,15 @@ public class TodoController {
     }
 
     private String requireTitle(String title) {
-        if (title == null || title.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "title must not be blank");
-        }
         return title.trim();
+    }
+
+    private void requireUniqueTitle(String title, Long currentId) {
+        boolean duplicate = currentId == null
+                ? repository.existsByTitleIgnoreCase(title)
+                : repository.existsByTitleIgnoreCaseAndIdNot(title, currentId);
+        if (duplicate) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "TODO_TITLE_DUPLICATE");
+        }
     }
 }

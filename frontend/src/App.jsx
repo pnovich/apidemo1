@@ -11,6 +11,7 @@ import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { createTodo, deleteTodo, loadTodos, setPage, setPaginated, updateTodo } from './features/todos/todosSlice';
+import { validateTodoTitle } from './features/todos/todoValidation';
 
 function App() {
   const { t, i18n } = useTranslation();
@@ -19,6 +20,7 @@ function App() {
   const [section, setSection] = useState('todos');
   const [title, setTitle] = useState('');
   const [editing, setEditing] = useState(null);
+  const [titleError, setTitleError] = useState(null);
 
   useEffect(() => {
     dispatch(loadTodos({ paginated: todos.paginated, page: todos.page, size: todos.pageSize }));
@@ -27,7 +29,12 @@ function App() {
   const submitTodo = (event) => {
     event.preventDefault();
     const cleanTitle = title.trim();
-    if (!cleanTitle) return;
+    const validationError = validateTodoTitle(cleanTitle, todos.items, editing?.id ?? null);
+    if (validationError) {
+      setTitleError(validationError);
+      return;
+    }
+    setTitleError(null);
     if (editing) {
       dispatch(updateTodo({ ...editing, title: cleanTitle }));
       setEditing(null);
@@ -35,16 +42,19 @@ function App() {
       dispatch(createTodo({ title: cleanTitle, completed: false }));
     }
     setTitle('');
+    setTitleError(null);
   };
 
   const startEditing = (todo) => {
     setEditing(todo);
     setTitle(todo.title);
+    setTitleError(null);
   };
 
   const cancelEditing = () => {
     setEditing(null);
     setTitle('');
+    setTitleError(null);
   };
 
   const toggleCompleted = (todo) => dispatch(updateTodo({ ...todo, completed: !todo.completed }));
@@ -99,7 +109,8 @@ function App() {
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                 <TextField
                   fullWidth size="small" label={editing ? t('todos.editLabel') : t('todos.addLabel')} value={title}
-                  onChange={(event) => setTitle(event.target.value)} placeholder={t('todos.placeholder')}
+                  onChange={(event) => { setTitle(event.target.value); setTitleError(null); }} placeholder={t('todos.placeholder')}
+                  error={Boolean(titleError)} helperText={titleError ? t(`todos.${titleError}`) : ' '}
                 />
                 <Button type="submit" variant="contained" startIcon={<AddRoundedIcon />} sx={{ minWidth: 140 }}>
                   {editing ? t('todos.saveChanges') : t('todos.addButton')}
